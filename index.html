@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ULTIMATE MUSIC PLAYER - 100% WORKING</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .player-container {
+            max-width: 900px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 30px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 36px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 16px;
+        }
+
+        .url-section {
+            background: #f5f5f5;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .url-input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        #urlInput {
+            flex: 1;
+            padding: 15px 20px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: 0.3s;
+        }
+
+        #urlInput:focus {
+            border-color: #667eea;
+            outline: none;
+        }
+
+        #loadBtn {
+            padding: 15px 30px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        #loadBtn:hover {
+            background: #5a67d8;
+            transform: translateY(-2px);
+        }
+
+        .examples {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .example-btn {
+            padding: 8px 16px;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: 0.3s;
+        }
+
+        .example-btn:hover {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .control-panel {
+            background: #f5f5f5;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .control-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .control-btn {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            transition: 0.3s;
+            color: white;
+        }
+
+        .control-btn:hover:not(:disabled) {
+            transform: scale(1.1);
+        }
+
+        .control-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        #playBtn {
+            background: #48bb78;
+        }
+
+        #pauseBtn {
+            background: #ed8936;
+        }
+
+        #stopBtn {
+            background: #f56565;
+        }
+
+        .volume-control {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .volume-control span {
+            font-size: 20px;
+            width: 40px;
+        }
+
+        #volumeSlider {
+            flex: 1;
+            height: 6px;
+            -webkit-appearance: none;
+            background: #ddd;
+            border-radius: 3px;
+        }
+
+        #volumeSlider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+        }
+
+        .info-panel {
+            background: #f5f5f5;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .info-row {
+            display: flex;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .info-label {
+            width: 100px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        .info-value {
+            flex: 1;
+            color: #333;
+            word-break: break-word;
+        }
+
+        #platformBadge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .badge-youtube { background: #ff0000; color: white; }
+        .badge-spotify { background: #1db954; color: white; }
+        .badge-tiktok { background: #000000; color: white; }
+        .badge-facebook { background: #1877f2; color: white; }
+        .badge-audio { background: #9b59b6; color: white; }
+
+        .player-area {
+            background: #f5f5f5;
+            border-radius: 15px;
+            padding: 20px;
+            min-height: 200px;
+        }
+
+        #playerContainer {
+            width: 100%;
+        }
+
+        iframe {
+            width: 100%;
+            border: none;
+            border-radius: 10px;
+        }
+
+        audio {
+            width: 100%;
+            border-radius: 30px;
+        }
+
+        .footer {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f0f0f0;
+            border-radius: 10px;
+            font-size: 13px;
+            color: #666;
+        }
+
+        .footer ul {
+            margin: 10px 0 0 20px;
+        }
+
+        .footer li {
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="player-container">
+        <!-- HEADER -->
+        <div class="header">
+            <h1>🎵 ULTIMATE MUSIC PLAYER</h1>
+            <p>100% Working · Multi Platform · Background Play</p>
+        </div>
+
+        <!-- URL INPUT SECTION -->
+        <div class="url-section">
+            <div class="url-input-group">
+                <input type="text" id="urlInput" placeholder="Masukkan URL (YouTube, Spotify, TikTok, Facebook, atau file audio)" value="https://www.youtube.com/watch?v=dQw4w9WgXcQ">
+                <button id="loadBtn">MUAT</button>
+            </div>
+
+            <div class="examples">
+                <button class="example-btn" onclick="setExample('youtube')">📺 YouTube</button>
+                <button class="example-btn" onclick="setExample('spotify')">🎧 Spotify</button>
+                <button class="example-btn" onclick="setExample('mp3')">🎵 MP3 Audio</button>
+                <button class="example-btn" onclick="setExample('tiktok')">📱 TikTok</button>
+                <button class="example-btn" onclick="setExample('facebook')">📘 Facebook</button>
+            </div>
+        </div>
+
+        <!-- CONTROL PANEL -->
+        <div class="control-panel">
+            <div class="control-buttons">
+                <button class="control-btn" id="playBtn" disabled>▶</button>
+                <button class="control-btn" id="pauseBtn" disabled>⏸</button>
+                <button class="control-btn" id="stopBtn" disabled>⏹</button>
+            </div>
+
+            <div class="volume-control">
+                <span>🔊</span>
+                <input type="range" id="volumeSlider" min="0" max="1" step="0.01" value="0.7">
+            </div>
+        </div>
+
+        <!-- INFO PANEL -->
+        <div class="info-panel">
+            <div class="info-row">
+                <span class="info-label">Status</span>
+                <span class="info-value" id="status">Siap</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Platform</span>
+                <span class="info-value" id="platform">- <span id="platformBadge"></span></span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Judul/URL</span>
+                <span class="info-value" id="title">-</span>
+            </div>
+        </div>
+
+        <!-- PLAYER AREA -->
+        <div class="player-area">
+            <div id="playerContainer"></div>
+            <audio id="audioPlayer" controls style="display: none; width: 100%;"></audio>
+        </div>
+
+        <!-- FOOTER -->
+        <div class="footer">
+            <strong>📌 INFORMASI:</strong>
+            <ul>
+                <li>✅ YouTube & Audio langsung → Bisa diputar di background (terus berjalan saat buka aplikasi lain)</li>
+                <li>⚠️ Spotify, TikTok, Facebook → Hanya embed (mungkin berhenti saat tab tidak aktif)</li>
+                <li>💡 Klik tombol contoh untuk mencoba berbagai sumber</li>
+                <li>🎯 Jika tidak berbunyi, klik tombol ▶ (Putar)</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // KONFIGURASI
+        // ============================================
+        const EXAMPLES = {
+            youtube: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+            spotify: 'https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT',
+            mp3: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',
+            tiktok: 'https://www.tiktok.com/@charlidamelio/video/6808693617721495814',
+            facebook: 'https://www.facebook.com/watch/?v=10158261979755440'
+        };
+
+        // Fungsi untuk mengisi contoh
+        window.setExample = function(type) {
+            document.getElementById('urlInput').value = EXAMPLES[type];
+        };
+
+        // ============================================
+        // AMBIL ELEMEN DOM
+        // ============================================
+        const urlInput = document.getElementById('urlInput');
+        const loadBtn = document.getElementById('loadBtn');
+        const playBtn = document.getElementById('playBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const volumeSlider = document.getElementById('volumeSlider');
+        const statusSpan = document.getElementById('status');
+        const platformSpan = document.getElementById('platform');
+        const platformBadge = document.getElementById('platformBadge');
+        const titleSpan = document.getElementById('title');
+        const playerContainer = document.getElementById('playerContainer');
+        const audioPlayer = document.getElementById('audioPlayer');
+
+        // ============================================
+        // STATE
+        // ============================================
+        let currentPlatform = 'none';
+        let youtubePlayer = null;
+        let currentVideoId = '';
+
+        // ============================================
+        // FUNGSI UPDATE UI
+        // ============================================
+        function updateUI(platform, status, title = '') {
+            statusSpan.textContent = status;
+            
+            // Update platform
+            platformSpan.innerHTML = platform + ' <span id="platformBadge"></span>';
+            const newBadge = document.getElementById('platformBadge');
+            newBadge.className = '';
+            
+            switch(platform) {
+                case 'YouTube':
+                    newBadge.classList.add('badge-youtube');
+                    newBadge.textContent = 'YouTube';
+                    break;
+                case 'Spotify':
+                    newBadge.classList.add('badge-spotify');
+                    newBadge.textContent = 'Spotify';
+                    break;
+                case 'TikTok':
+                    newBadge.classList.add('badge-tiktok');
+                    newBadge.textContent = 'TikTok';
+                    break;
+                case 'Facebook':
+                    newBadge.classList.add('badge-facebook');
+                    newBadge.textContent = 'Facebook';
+                    break;
+                case 'Audio':
+                    newBadge.classList.add('badge-audio');
+                    newBadge.textContent = 'Audio';
+                    break;
+                default:
+                    newBadge.textContent = '';
+            }
+            
+            titleSpan.textContent = title || '-';
+            
+            // Aktifkan/nonaktifkan tombol
+            if (platform === 'YouTube' || platform === 'Audio') {
+                playBtn.disabled = false;
+                pauseBtn.disabled = false;
+                stopBtn.disabled = false;
+            } else {
+                playBtn.disabled = true;
+                pauseBtn.disabled = true;
+                stopBtn.disabled = true;
+            }
+        }
+
+        // ============================================
+        // FUNGSI RESET
+        // ============================================
+        function resetPlayer() {
+            // Hentikan YouTube
+            if (youtubePlayer) {
+                try {
+                    youtubePlayer.destroy();
+                } catch(e) {}
+                youtubePlayer = null;
+            }
+            
+            // Hentikan audio
+            audioPlayer.pause();
+            audioPlayer.style.display = 'none';
+            audioPlayer.src = '';
+            
+            // Bersihkan container
+            playerContainer.innerHTML = '';
+            
+            currentPlatform = 'none';
+            currentVideoId = '';
+        }
+
+        // ============================================
+        // FUNGSI DETEKSI PLATFORM
+        // ============================================
+        function detectPlatform(url) {
+            if (!url) return 'unknown';
+            
+            const u = url.toLowerCase();
+            
+            if (u.includes('youtube.com') || u.includes('youtu.be')) {
+                return 'youtube';
+            }
+            if (u.includes('spotify.com')) {
+                return 'spotify';
+            }
+            if (u.includes('tiktok.com')) {
+                return 'tiktok';
+            }
+            if (u.includes('facebook.com') || u.includes('fb.watch')) {
+                return 'facebook';
+            }
+            if (u.match(/\.(mp3|wav|ogg|m4a|flac|aac)(\?.*)?$/i)) {
+                return 'audio';
+            }
+            
+            return 'unknown';
+        }
+
+        // ============================================
+        // FUNGSI EKSTRAK ID
+        // ============================================
+        function getYouTubeId(url) {
+            const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+            const match = url.match(regExp);
+            return (match && match[2].length === 11) ? match[2] : null;
+        }
+
+        function getSpotifyId(url) {
+            const match = url.match(/track\/([a-zA-Z0-9]+)/);
+            return match ? match[1] : null;
+        }
+
+        function getTikTokId(url) {
+            const match = url.match(/\/video\/(\d+)/);
+            return match ? match[1] : null;
+        }
+
+        // ============================================
+        // LOAD YOUTUBE
+        // ============================================
+        function loadYouTube(url) {
+            return new Promise((resolve, reject) => {
+                const videoId = getYouTubeId(url);
+                if (!videoId) {
+                    reject(new Error('ID YouTube tidak valid'));
+                    return;
+                }
+                
+                currentVideoId = videoId;
+                
+                // Buat container
+                playerContainer.innerHTML = `<div id="youtube-player" style="width:100%; height:200px;"></div>`;
+                
+                // Load API YouTube
+                if (!window.YT) {
+                    const tag = document.createElement('script');
+                    tag.src = 'https://www.youtube.com/iframe_api';
+                    const firstScript = document.getElementsByTagName('script')[0];
+                    firstScript.parentNode.insertBefore(tag, firstScript);
+                    
+                    window.onYouTubeIframeAPIReady = initPlayer;
+                } else {
+                    initPlayer();
+                }
+                
+                function initPlayer() {
+                    youtubePlayer = new YT.Player('youtube-player', {
+                        height: '200',
+                        width: '100%',
+                        videoId: videoId,
+                        playerVars: {
+                            autoplay: 1,
+                            controls: 1,
+                            modestbranding: 1,
+                            rel: 0,
+                            enablejsapi: 1
+                        },
+                        events: {
+                            onReady: (event) => {
+                                youtubePlayer.setVolume(volumeSlider.value * 100);
+                                currentPlatform = 'YouTube';
+                                updateUI('YouTube', 'Memutar', `YouTube: ${videoId}`);
+                                resolve();
+                            },
+                            onStateChange: (event) => {
+                                switch(event.data) {
+                                    case YT.PlayerState.PLAYING:
+                                        statusSpan.textContent = 'Memutar';
+                                        break;
+                                    case YT.PlayerState.PAUSED:
+                                        statusSpan.textContent = 'Dijeda';
+                                        break;
+                                    case YT.PlayerState.ENDED:
+                                        statusSpan.textContent = 'Selesai';
+                                        break;
+                                }
+                            },
+                            onError: (err) => {
+                                reject(new Error('Error YouTube: ' + err.data));
+                            }
+                        }
+                    });
+                }
+            });
+        }
+
+        // ============================================
+        // LOAD SPOTIFY
+        // ============================================
+        function loadSpotify(url) {
+            const trackId = getSpotifyId(url);
+            if (!trackId) {
+                throw new Error('ID Spotify tidak valid');
+            }
+            
+            playerContainer.innerHTML = `
+                <iframe src="https://open.spotify.com/embed/track/${trackId}" 
+                        width="100%" 
+                        height="152" 
+                        allow="encrypted-media">
+                </iframe>
+            `;
+            
+            currentPlatform = 'Spotify';
+            updateUI('Spotify', 'Memutar (embed)', `Spotify: ${trackId}`);
+        }
+
+        // ============================================
+        // LOAD TIKTOK
+        // ============================================
+        function loadTikTok(url) {
+            const videoId = getTikTokId(url);
+            if (!videoId) {
+                throw new Error('ID TikTok tidak valid');
+            }
+            
+            playerContainer.innerHTML = `
+                <blockquote class="tiktok-embed" 
+                            cite="${url}" 
+                            data-video-id="${videoId}" 
+                            style="max-width:605px; min-width:325px;">
+                    <section>
+                        <a target="_blank" href="${url}">Lihat di TikTok</a>
+                    </section>
+                </blockquote>
+            `;
+            
+            // Load TikTok embed script
+            if (!document.querySelector('script[src*="tiktok.com/embed.js"]')) {
+                const script = document.createElement('script');
+                script.src = 'https://www.tiktok.com/embed.js';
+                document.body.appendChild(script);
+            }
+            
+            currentPlatform = 'TikTok';
+            updateUI('TikTok', 'Memutar (embed)', `TikTok: ${videoId}`);
+        }
+
+        // ============================================
+        // LOAD FACEBOOK
+        // ============================================
+        function loadFacebook(url) {
+            playerContainer.innerHTML = `
+                <div class="fb-video" data-href="${url}" data-width="500" data-show-text="false">
+                    <blockquote cite="${url}" class="fb-xfbml-parse-ignore">
+                        <a href="${url}">Facebook Video</a>
+                    </blockquote>
+                </div>
+            `;
+            
+            // Load Facebook SDK
+            if (!document.querySelector('script[src*="connect.facebook.net"]')) {
+                const script = document.createElement('script');
+                script.src = 'https://connect.facebook.net/id_ID/sdk.js#xfbml=1&version=v17.0';
+                script.async = true;
+                script.defer = true;
+                script.crossOrigin = 'anonymous';
+                document.body.appendChild(script);
+            } else if (window.FB) {
+                FB.XFBML.parse();
+            }
+            
+            currentPlatform = 'Facebook';
+            updateUI('Facebook', 'Memutar (embed)', 'Facebook Video');
+        }
+
+        // ============================================
+        // LOAD AUDIO
+        // ============================================
+        function loadAudio(url) {
+            audioPlayer.style.display = 'block';
+            audioPlayer.src = url;
+            audioPlayer.load();
+            audioPlayer.volume = volumeSlider.value;
+            
+            // Coba autoplay
+            audioPlayer.play().catch(() => {
+                console.log('Autoplay diblokir, klik play');
+            });
+            
+            currentPlatform = 'Audio';
+            updateUI('Audio', 'Siap', url);
+        }
+
+        // ============================================
+        // FUNGSI UTAMA LOAD MEDIA
+        // ============================================
+        async function loadMedia() {
+            const url = urlInput.value.trim();
+            
+            if (!url) {
+                alert('Masukkan URL terlebih dahulu!');
+                return;
+            }
+            
+            resetPlayer();
+            updateUI('-', 'Memuat...', url);
+            
+            const platform = detectPlatform(url);
+            
+            try {
+                switch(platform) {
+                    case 'youtube':
+                        await loadYouTube(url);
+                        break;
+                    case 'spotify':
+                        loadSpotify(url);
+                        break;
+                    case 'tiktok':
+                        loadTikTok(url);
+                        break;
+                    case 'facebook':
+                        loadFacebook(url);
+                        break;
+                    case 'audio':
+                        loadAudio(url);
+                        break;
+                    default:
+                        if (confirm('Platform tidak dikenal. Coba sebagai file audio?')) {
+                            loadAudio(url);
+                        } else {
+                            resetPlayer();
+                            updateUI('-', 'Gagal', 'URL tidak didukung');
+                        }
+                        break;
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Gagal memuat: ' + error.message);
+                resetPlayer();
+                updateUI('-', 'Error', url);
+            }
+        }
+
+        // ============================================
+        // FUNGSI KONTROL
+        // ============================================
+        function playMedia() {
+            if (currentPlatform === 'YouTube' && youtubePlayer) {
+                youtubePlayer.playVideo();
+            } else if (currentPlatform === 'Audio') {
+                audioPlayer.play();
+            }
+        }
+
+        function pauseMedia() {
+            if (currentPlatform === 'YouTube' && youtubePlayer) {
+                youtubePlayer.pauseVideo();
+            } else if (currentPlatform === 'Audio') {
+                audioPlayer.pause();
+            }
+        }
+
+        function stopMedia() {
+            if (currentPlatform === 'YouTube' && youtubePlayer) {
+                youtubePlayer.stopVideo();
+            } else if (currentPlatform === 'Audio') {
+                audioPlayer.pause();
+                audioPlayer.currentTime = 0;
+            }
+        }
+
+        // ============================================
+        // EVENT LISTENERS
+        // ============================================
+        loadBtn.addEventListener('click', loadMedia);
+        
+        urlInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') loadMedia();
+        });
+        
+        playBtn.addEventListener('click', playMedia);
+        pauseBtn.addEventListener('click', pauseMedia);
+        stopBtn.addEventListener('click', stopMedia);
+        
+        volumeSlider.addEventListener('input', (e) => {
+            const vol = parseFloat(e.target.value);
+            if (currentPlatform === 'YouTube' && youtubePlayer) {
+                youtubePlayer.setVolume(vol * 100);
+            } else if (currentPlatform === 'Audio') {
+                audioPlayer.volume = vol;
+            }
+        });
+
+        // ============================================
+        // INISIALISASI
+        // ============================================
+        updateUI('-', 'Siap', '-');
+    </script>
+</body>
+</html>
